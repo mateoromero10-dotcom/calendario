@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Tareas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-calendar-days"></i> Mi Calendario de Tareas</h1>
+            <p class="subtitle">Organiza tu tiempo, domina tu productividad</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar con Calendario -->
+            <aside class="sidebar">
+                <div class="calendar-nav">
+                    <button id="prevMonth" class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                    <h2 id="monthYear" class="month-year"></h2>
+                    <button id="nextMonth" class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                    <button id="todayBtn" class="today-btn">Hoy</button>
+                </div>
+
+                <div class="mini-calendar">
+                    <div class="weekdays">
+                        <span>L</span>
+                        <span>M</span>
+                        <span>X</span>
+                        <span>J</span>
+                        <span>V</span>
+                        <span>S</span>
+                        <span>D</span>
+                    </div>
+                    <div id="calendarDays" class="calendar-days"></div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Tareas Totales</span>
+                        <span id="totalTasks" class="stat-number">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Completadas</span>
+                        <span id="completedTasks" class="stat-number">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Pendientes</span>
+                        <span id="pendingTasks" class="stat-number">0</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main">
+                <!-- Add Task Section -->
+                <section class="add-task-section">
+                    <h3><i class="fas fa-plus-circle"></i> Agregar Nueva Tarea</h3>
+                    <form id="taskForm" class="task-form">
+                        <div class="form-group">
+                            <input 
+                                type="text" 
+                                id="taskTitle" 
+                                placeholder="Título de la tarea" 
+                                required
+                                class="form-input"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <textarea 
+                                id="taskDescription" 
+                                placeholder="Descripción (opcional)" 
+                                class="form-input"
+                                rows="2"
+                            ></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="taskDate">Fecha:</label>
+                                <input type="date" id="taskDate" required class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="taskCategory">Categoría:</label>
+                                <select id="taskCategory" class="form-input">
+                                    <option value="trabajo">Trabajo</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="estudio">Estudio</option>
+                                    <option value="salud">Salud</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskPriority">Prioridad:</label>
+                                <select id="taskPriority" class="form-input">
+                                    <option value="baja">Baja</option>
+                                    <option value="media" selected>Media</option>
+                                    <option value="alta">Alta</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Agregar Tarea</button>
+                    </form>
+                </section>
+
+                <!-- Filters Section -->
+                <section class="filters-section">
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="todos">Todas</button>
+                        <button class="filter-btn" data-filter="pendiente">Pendientes</button>
+                        <button class="filter-btn" data-filter="completada">Completadas</button>
+                        <button class="filter-btn" data-filter="alta">Alta Prioridad</button>
+                    </div>
+                    <div class="sort-group">
+                        <select id="sortBy" class="form-input">
+                            <option value="fecha">Ordenar por: Fecha</option>
+                            <option value="prioridad">Ordenar por: Prioridad</option>
+                            <option value="categoria">Ordenar por: Categoría</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Selected Date Info -->
+                <div id="selectedDateInfo" class="selected-date-info"></div>
+
+                <!-- Tasks List -->
+                <section class="tasks-section">
+                    <h3><i class="fas fa-list-check"></i> Tareas del Día</h3>
+                    <div id="tasksList" class="tasks-list">
+                        <p class="no-tasks">No hay tareas para esta fecha</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for editing tasks -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Editar Tarea</h2>
+            <form id="editForm" class="task-form">
+                <div class="form-group">
+                    <input type="hidden" id="editTaskId">
+                    <input 
+                        type="text" 
+                        id="editTaskTitle" 
+                        placeholder="Título" 
+                        required
+                        class="form-input"
+                    >
+                </div>
+                <div class="form-group">
+                    <textarea 
+                        id="editTaskDescription" 
+                        placeholder="Descripción" 
+                        class="form-input"
+                        rows="2"
+                    ></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editTaskDate">Fecha:</label>
+                        <input type="date" id="editTaskDate" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskCategory">Categoría:</label>
+                        <select id="editTaskCategory" class="form-input">
+                            <option value="trabajo">Trabajo</option>
+                            <option value="personal">Personal</option>
+                            <option value="estudio">Estudio</option>
+                            <option value="salud">Salud</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskPriority">Prioridad:</label>
+                        <select id="editTaskPriority" class="form-input">
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+                    <button type="button" class="btn btn-secondary" id="closeModal"><i class="fas fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
